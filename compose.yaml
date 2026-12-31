@@ -1,0 +1,58 @@
+name: zalo-lich-am
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-licham}
+      POSTGRES_USER: ${POSTGRES_USER:-licham}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-licham}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-licham} -d ${POSTGRES_DB:-licham}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Bound to loopback only: needed for local dev / migrations, never exposed to the internet.
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-licham}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-licham}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-licham}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Ho_Chi_Minh}
+      ZALO_BOT_TOKEN: ${ZALO_BOT_TOKEN:-}
+      ZALO_WEBHOOK_SECRET: ${ZALO_WEBHOOK_SECRET:-}
+      ZALO_MONTHLY_MESSAGE_LIMIT: ${ZALO_MONTHLY_MESSAGE_LIMIT:-3000}
+      OUTBOX_POLL_INTERVAL_MS: ${OUTBOX_POLL_INTERVAL_MS:-2000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
