@@ -101,6 +101,9 @@ All work is committed on `main`; **nothing has been pushed to GitHub yet**.
   success, so local dev and ITs work without a Zalo bot. Empty `ZALO_WEBHOOK_SECRET` accepts any
   request (local only — **always set it in production**).
 - **Replies** are truncated at 2,000 chars in `OutboxRepository.enqueue` (splitting is a roadmap item).
+  Messages use short lines with blank lines between sections for mobile readability (large fonts). Zalo
+  Bot Platform has no command-menu/keyboard API, so `/help`, `/menu`, `/start` and any non-command text
+  return a compact plain-text command list.
 
 ### Environment (owner's Windows machine)
 - Project path: `D:\project\zalo-lich-am`. Sibling `hungportfolio` is the owner's Next.js portfolio — **do not edit unless asked**.

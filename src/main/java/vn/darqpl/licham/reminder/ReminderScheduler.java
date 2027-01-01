@@ -78,9 +78,10 @@ public class ReminderScheduler {
     }
 
     private static String message(ChatReminder reminder, boolean dayBefore, LocalDate eventDate) {
-        return "🗓️ " + (dayBefore ? "Ngày mai" : "Hôm nay") + " (" + formatDate(eventDate) + ") là giỗ \""
-                + reminder.title() + "\" (mùng " + reminder.lunarDay() + " tháng " + reminder.lunarMonth()
-                + " âm lịch).";
+        return "🗓️ " + (dayBefore ? "Ngày mai" : "Hôm nay") + " là giỗ\n\n"
+                + "\"" + reminder.title() + "\"\n"
+                + "mùng " + reminder.lunarDay() + " tháng " + reminder.lunarMonth() + " âm lịch\n"
+                + formatDate(eventDate);
     }
 
     private static String formatDate(LocalDate date) {

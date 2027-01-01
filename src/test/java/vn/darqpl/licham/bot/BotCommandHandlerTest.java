@@ -41,8 +41,10 @@ class BotCommandHandlerTest {
 
         assertThat(reply)
                 .contains("Thứ Năm, 31/12/2026")
-                .contains("ngày 23 tháng 11 năm Bính Ngọ (2026)")
-                .contains("Ngày Kỷ Mão · Tháng Canh Tý · Năm Bính Ngọ");
+                .contains("Ngày 23 tháng 11")
+                .contains("Năm Bính Ngọ (2026)")
+                .contains("Ngày Kỷ Mão")
+                .contains("Tháng Canh Tý");
     }
 
     @Test
@@ -68,8 +70,10 @@ class BotCommandHandlerTest {
 
         assertThat(reply)
                 .contains("Chủ Nhật, 02/09/1945")
-                .contains("ngày 26 tháng 7 năm Ất Dậu (1945)")
-                .contains("Ngày Giáp Tuất · Tháng Giáp Thân · Năm Ất Dậu");
+                .contains("Ngày 26 tháng 7")
+                .contains("Năm Ất Dậu (1945)")
+                .contains("Ngày Giáp Tuất")
+                .contains("Tháng Giáp Thân");
     }
 
     @Test
@@ -77,7 +81,8 @@ class BotCommandHandlerTest {
         String reply = handler.handle(CHAT, USER, "/doi am 15/8/2027");
 
         assertThat(reply)
-                .contains("ngày 15 tháng 8 năm Đinh Mùi (2027)")
+                .contains("Ngày 15 tháng 8")
+                .contains("Năm Đinh Mùi (2027)")
                 .contains("Thứ Tư, 15/09/2027");
     }
 
@@ -131,9 +136,11 @@ class BotCommandHandlerTest {
         String reply = handler.handle(CHAT, USER, "/danhsach");
 
         assertThat(reply)
-                .contains("#1 — Giỗ cụ nội (mùng 15/8 âm)")
+                .contains("#1 — Giỗ cụ nội")
+                .contains("mùng 15/8 âm")
                 .contains("15/09/2027")
-                .contains("#2 — Giỗ ông (mùng 1/1 âm)")
+                .contains("#2 — Giỗ ông")
+                .contains("mùng 1/1 âm")
                 .contains("06/02/2027");
     }
 
@@ -178,8 +185,18 @@ class BotCommandHandlerTest {
     void helpAndFallbacks() {
         assertThat(handler.handle(CHAT, USER, "/help")).contains("/gio 15 8 Giỗ cụ nội");
         assertThat(handler.handle(CHAT, USER, "/start")).contains("/homnay");
+        assertThat(handler.handle(CHAT, USER, "/menu")).contains("/homnay");
+        assertThat(handler.handle(CHAT, USER, "/lenh")).contains("/homnay");
         assertThat(handler.handle(CHAT, USER, "/xyz")).contains("chưa hiểu lệnh /xyz");
-        assertThat(handler.handle(CHAT, USER, "xin chào")).contains("bắt đầu bằng dấu /");
+        assertThat(handler.handle(CHAT, USER, "xin chào"))
+                .contains("bắt đầu bằng dấu /")
+                .contains("/homnay");
         assertThat(handler.handle(CHAT, USER, "/xoa abc")).contains("Cú pháp: /xoa");
+    }
+
+    @Test
+    void helpLinesStayShortForMobile() {
+        assertThat(BotCommandHandler.HELP_TEXT.lines().mapToInt(String::length).max().orElse(0))
+                .isLessThanOrEqualTo(40);
     }
 }

@@ -31,7 +31,7 @@ Java 21 · Spring Boot 4 · PostgreSQL · Flyway · Docker — sized to run on o
 | `/gio 15 8 Giỗ cụ nội` | Save a yearly reminder for lunar day 15, month 8 |
 | `/danhsach` | List saved reminders with their next occurrence |
 | `/xoa` / `/xoa 3` | Delete all reminders in this chat / one reminder by id |
-| `/help` | Usage guide |
+| `/help` / `/menu` | Command menu (also sent automatically for any non-command text) |
 
 Reminders belong to the conversation they were created in: a private chat or a Zalo group
 (mentions such as `@Bot Lịch Âm /homnay` are handled).
