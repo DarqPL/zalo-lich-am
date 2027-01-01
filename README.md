@@ -34,7 +34,10 @@ Java 21 · Spring Boot 4 · PostgreSQL · Flyway · Docker — sized to run on o
 | `/help` / `/menu` | Command menu (also sent automatically for any non-command text) |
 
 Reminders belong to the conversation they were created in: a private chat or a Zalo group
-(mentions such as `@Bot Lịch Âm /homnay` are handled).
+(mentions such as `@Bot Lịch Âm /homnay` are handled). On a user's first private-chat message,
+the bot automatically sends a short welcome with the command menu (once per user). Zalo Bot
+Platform has no event for opening/following a bot and no user lookup by id, so the bot cannot
+message a user before their first message.
 
 ## Architecture
 

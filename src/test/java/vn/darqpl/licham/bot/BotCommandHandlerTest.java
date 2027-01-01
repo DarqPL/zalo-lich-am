@@ -200,5 +200,7 @@ class BotCommandHandlerTest {
     void helpLinesStayShortForMobile() {
         assertThat(BotCommandHandler.HELP_TEXT.lines().mapToInt(String::length).max().orElse(0))
                 .isLessThanOrEqualTo(40);
+        assertThat(BotCommandHandler.WELCOME_TEXT.lines().mapToInt(String::length).max().orElse(0))
+                .isLessThanOrEqualTo(40);
     }
 }

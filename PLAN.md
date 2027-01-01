@@ -102,8 +102,10 @@ All work is committed on `main`; **nothing has been pushed to GitHub yet**.
   request (local only — **always set it in production**).
 - **Replies** are truncated at 2,000 chars in `OutboxRepository.enqueue` (splitting is a roadmap item).
   Messages use short lines with blank lines between sections for mobile readability (large fonts). Zalo
-  Bot Platform has no command-menu/keyboard API, so `/help`, `/menu`, `/start` and any non-command text
-  return a compact plain-text command list.
+  Bot Platform has no command-menu/keyboard API, so `/help`, `/menu`, `/start`, any non-command text and
+  unknown commands return a compact plain-text command list. A new user's first private-chat message
+  also triggers a one-time welcome + menu (`bot_user` first insert; dedupe key `welcome:{userId}`);
+  Zalo has no open/follow event and no user lookup, so nothing can be sent before that first message.
 
 ### Environment (owner's Windows machine)
 - Project path: `D:\project\zalo-lich-am`. Sibling `hungportfolio` is the owner's Next.js portfolio — **do not edit unless asked**.

@@ -53,7 +53,19 @@ public class WebhookService {
             log.info("Duplicate webhook event ignored: {}", update.eventId());
             return;
         }
-        botUserRepository.touch(update.userId(), update.displayName());
+        boolean newUser = botUserRepository.touch(update.userId(), update.displayName());
+        boolean privateChat = !update.isGroupChat();
+        if (newUser && privateChat) {
+            // Zalo Bot Platform has no "user opened the bot" event and no lookup by user id, so the
+            // earliest possible welcome is the user's very first message. The dedupe key keeps it
+            // to one welcome per user even if the first webhook is delivered twice concurrently.
+            outboxRepository.enqueue(
+                    update.chatId(),
+                    "WELCOME",
+                    "welcome:" + update.userId(),
+                    BotCommandHandler.WELCOME_TEXT,
+                    clock.instant());
+        }
 
         if (!update.isTextMessage() || update.text() == null) {
             log.info("Ignoring non-text event {} in chat {}", update.eventName(), update.chatId());
@@ -61,11 +73,21 @@ public class WebhookService {
         }
 
         String reply = commandHandler.handle(update.chatId(), update.userId(), update.text());
+        if (newUser && privateChat && isMenuOnly(reply)) {
+            // The welcome message already contains the command menu; don't send it twice.
+            return;
+        }
         outboxRepository.enqueue(
                 update.chatId(),
                 "COMMAND_REPLY",
                 "reply:" + update.eventId(),
                 reply,
                 clock.instant());
+    }
+
+    private static boolean isMenuOnly(String reply) {
+        return reply.equals(BotCommandHandler.HELP_TEXT)
+                || reply.equals(BotCommandHandler.HINT_TEXT)
+                || reply.endsWith(BotCommandHandler.MENU_TEXT);
     }
 }

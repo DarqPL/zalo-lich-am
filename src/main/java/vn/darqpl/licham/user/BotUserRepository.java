@@ -14,8 +14,14 @@ public class BotUserRepository {
 
     /**
      * Records a Zalo user seen in a webhook event. The display name is refreshed when present.
+     *
+     * @return {@code true} if this is the first time the user is seen, {@code false} otherwise
      */
-    public void touch(String zaloUserId, String displayName) {
+    public boolean touch(String zaloUserId, String displayName) {
+        boolean existed = jdbcClient.sql("select exists(select 1 from bot_user where zalo_user_id = :userId)")
+                .param("userId", zaloUserId)
+                .query(Boolean.class)
+                .single();
         String name = displayName == null ? "" : displayName.strip();
         if (name.length() > 255) {
             name = name.substring(0, 255);
@@ -33,5 +39,6 @@ public class BotUserRepository {
                 .param("userId", zaloUserId)
                 .param("name", name)
                 .update();
+        return !existed;
     }
 }

@@ -81,11 +81,58 @@ class BotFlowIT {
         drainOutbox();
 
         assertThat(outboxRepository.findStatusByDedupeKey(dedupeKey)).contains("SENT");
+        assertThat(outboxRepository.findStatusByDedupeKey("welcome:" + userId)).contains("SENT");
         String body = jdbcClient.sql("select body from outbound_message where dedupe_key = :key")
                 .param("key", dedupeKey)
                 .query(String.class)
                 .single();
         assertThat(body).contains("Âm lịch");
+    }
+
+    @Test
+    void firstPrivateContactSendsWelcomeMenuOnceAndSkipsDuplicateMenuReplies() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String userId = "new-" + suffix;
+        String welcomeKey = "welcome:" + userId;
+
+        webhookService.handle(textPayload("hello-" + suffix, userId, userId, "PRIVATE", "New User", "xin chào"));
+        webhookService.handle(textPayload("hello2-" + suffix, userId, userId, "PRIVATE", "New User", "/start"));
+
+        Long welcomes = jdbcClient.sql("select count(*) from outbound_message where dedupe_key = :key")
+                .param("key", welcomeKey)
+                .query(Long.class)
+                .single();
+        assertThat(welcomes).isEqualTo(1);
+        // The first message was plain text: the welcome already carries the menu, so no extra reply.
+        assertThat(outboxRepository.findStatusByDedupeKey("reply:message.text.received:hello-" + suffix))
+                .isEmpty();
+
+        drainOutbox();
+
+        assertThat(outboxRepository.findStatusByDedupeKey(welcomeKey)).contains("SENT");
+        String body = jdbcClient.sql("select body from outbound_message where dedupe_key = :key")
+                .param("key", welcomeKey)
+                .query(String.class)
+                .single();
+        assertThat(body).contains("Chào bạn").contains("/homnay").contains("/gio");
+    }
+
+    @Test
+    void groupFirstContactDoesNotSendWelcome() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String groupId = "zgr-" + suffix;
+        String userId = "group-user-" + suffix;
+
+        webhookService.handle(textPayload("g-" + suffix, groupId, userId, "GROUP", "Group User", "/homnay"));
+
+        Long welcomes = jdbcClient.sql("select count(*) from outbound_message where dedupe_key = :key")
+                .param("key", "welcome:" + userId)
+                .query(Long.class)
+                .single();
+        assertThat(welcomes).isZero();
+        assertThat(outboxRepository.findStatusByDedupeKey("reply:message.text.received:g-" + suffix))
+                .contains("PENDING");
+        drainOutbox();
     }
 
     @Test

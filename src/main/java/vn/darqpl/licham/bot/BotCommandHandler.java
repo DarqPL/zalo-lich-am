@@ -58,7 +58,10 @@ public class BotCommandHandler {
             Ngày giỗ tính theo tháng thường;
             tháng thiếu thì nhắc ngày 29.""".formatted(MENU_TEXT);
 
-    private static final String HINT_TEXT = "Gõ lệnh bắt đầu bằng dấu /.\n\n" + MENU_TEXT;
+    static final String HINT_TEXT = "Gõ lệnh bắt đầu bằng dấu /.\n\n" + MENU_TEXT;
+
+    static final String WELCOME_TEXT = "👋 Chào bạn! Mình là Bot Lịch Âm.\n\n"
+            + MENU_TEXT + "\n\nVí dụ: /gio 15 8 Giỗ cụ nội";
 
     private static final String ADD_SYNTAX = """
             Cú pháp:
