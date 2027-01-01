@@ -187,7 +187,9 @@ class BotCommandHandlerTest {
         assertThat(handler.handle(CHAT, USER, "/start")).contains("/homnay");
         assertThat(handler.handle(CHAT, USER, "/menu")).contains("/homnay");
         assertThat(handler.handle(CHAT, USER, "/lenh")).contains("/homnay");
-        assertThat(handler.handle(CHAT, USER, "/xyz")).contains("chưa hiểu lệnh /xyz");
+        assertThat(handler.handle(CHAT, USER, "/xyz"))
+                .contains("chưa hiểu lệnh /xyz")
+                .contains("/homnay");
         assertThat(handler.handle(CHAT, USER, "xin chào"))
                 .contains("bắt đầu bằng dấu /")
                 .contains("/homnay");

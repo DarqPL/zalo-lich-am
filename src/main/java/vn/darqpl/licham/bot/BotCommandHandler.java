@@ -87,7 +87,7 @@ public class BotCommandHandler {
             case "/gio", "/them" -> addReminder(chatId, userId, command.args());
             case "/danhsach", "/list" -> listReminders(chatId);
             case "/xoa", "/delete" -> deleteReminder(chatId, command.args());
-            default -> "Mình chưa hiểu lệnh " + command.name() + ".\nGõ /help để xem hướng dẫn.";
+            default -> "Mình chưa hiểu lệnh " + command.name() + ".\n\n" + MENU_TEXT;
         };
     }
 
