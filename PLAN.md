@@ -224,7 +224,8 @@ Smoke webhook (write the JSON to a UTF-8 file, then `curl.exe --data-binary "@pa
 - [x] First-contact welcome + compact mobile-friendly `/help`/menu (2027-01-02).
 - [ ] Graceful reply for non-text events (currently ignored).
 - [ ] Group behaviour: verify real Zalo group mentions; decide whether reminders in groups are wanted.
-- [ ] Add the real bot link/QR to `static/index.html` once the bot exists.
+- [x] Add the real bot link/QR + group invite link to `static/index.html` and avatar to `docs/branding/`
+      (2027-01-02).
 - [ ] Maybe `/suagio` or edit flow — only if users ask.
 
 ### Phase 4 — Engineering polish (CV-friendly, do after launch)

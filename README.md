@@ -9,6 +9,14 @@ Java 21 · Spring Boot 4 · PostgreSQL · Flyway · Docker — sized to run on o
 > Personal project, not affiliated with Zalo. The lunar algorithm follows Hồ Ngọc Đức's
 > well-known implementation of Jean Meeus' astronomical formulas, computed at UTC+7.
 
+## Links
+
+- **Try the bot on Zalo:** <https://bot.zaloplatforms.com/bots/2990532450412112922> (or scan the QR on the landing page)
+- **Add the bot to a group** (group owner): <https://bot.zaloplatforms.com/groups/invite/bot.aOiaIXUn>
+- **Landing page:** <https://licham.connection-app.online>
+- **Uptime status page:** <https://statuslicham.connection-app.online>
+- **Bot avatar assets:** `docs/branding/` (1024px for upload, web-sized copy in `static/`)
+
 ## Why this project
 
 - **Real users inside the free tier.** Zalo Bot Platform "Basic" is free and allows 3 bots,
