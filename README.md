@@ -227,8 +227,8 @@ Operational notes:
 - **Footprint:** one JVM (`-XX:MaxRAMPercentage=65` is baked into the image) + PostgreSQL + Caddy;
   comfortable on a 1 GB VPS. Grafana Cloud's free tier can scrape `/actuator/prometheus` if you want
   dashboards without hosting Prometheus/Grafana on the box.
-- **Backups:** schedule an encrypted `pg_dump` off the server, e.g.
-  `docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" | gzip > licham-$(date +%F).sql.gz`.
+- **Backups:** nightly encrypted `pg_dump` (age) at 02:00 ICT, 14 days local retention + copy
+  to Google Drive (30 days), restore tested — see [`docs/runbook.md`](docs/runbook.md).
 - **Monitoring:** point Uptime Kuma or healthchecks.io at `/actuator/health`; logs are plain
   structured-friendly lines on stdout (`docker compose logs app`).
 - **CI/CD:** GitHub Actions runs `./mvnw verify` against a PostgreSQL service and pushes

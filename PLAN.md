@@ -3,7 +3,7 @@
 > Handoff document for a new OpenCode session opened in this folder.
 > Read this together with `README.md` and `docs/adr/0001-right-sized-spring-boot.md`.
 
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 
 ## 1. What this is
 
@@ -22,28 +22,39 @@ backend developer (Huỳnh Ánh Hưng — DarqPL, `github.com/DarqPL`) and hoste
 **Non-goals:** revenue/payments, mobile app, AI features, scaling past the free tier, Redis /
 message broker / Kubernetes / microservices.
 
-## 2. Current state (2026-12-31)
+## 2. Current state (2027-01-02)
 
-All work is committed on `main`; **nothing has been pushed to GitHub yet**.
+All work is committed and pushed on `main` (`https://github.com/DarqPL/zalo-lich-am`); CI is green.
+The bot is **live** at `https://licham.connection-app.online` on the owner's Singapore VPS (`solare VPS`,
+`168.138.191.24`), with a real Zalo bot token and webhook registered (`verification ok`).
 
 | Commit | What |
 |---|---|
 | `06d585a init` | `.gitignore` + short README stub |
 | `1ca1c9c build: bootstrap Spring Boot 4 foundation (PostgreSQL, Flyway, Docker, CI)` | Spring Boot 4.2.1 (Java 21), Maven wrapper, Flyway `V1__init.sql`, `application.yml` + `AppProperties`, `Clock` bean, Dockerfile, Compose (app + Postgres + Caddy), Caddyfile, `.env.example`, GitHub Actions CI, ADR |
 | `be162c3 feat: implement Zalo lunar calendar bot with reminders and quota-aware outbox` | Zalo webhook + command handler + lunar calendar + reminder scheduler + outbox worker + quota ledger + Zalo client (dry-run) + landing page + README + tests |
-| `docs: add project plan and agent guide` | `PLAN.md` (this file) + `AGENTS.md` |
+| `e1743aa docs: add project plan and agent guide` | `PLAN.md` (this file) + `AGENTS.md` |
+| `e8add49 feat(bot): mobile-friendly replies and command menu fallback` | Short-line replies for large mobile fonts, `/menu`, non-command text returns compact menu |
+| `9418603 feat(bot): show command menu for unknown commands` | Unknown `/xyz` replies with the menu |
+| `4ad350c feat(bot): auto welcome and command menu on first private message` | One-time welcome + menu on first private message (`welcome:{userId}` dedupe) |
 
 **Verified**
-- `./mvnw verify`: 53 unit tests + 3 PostgreSQL integration tests (`BotFlowIT`) pass, BUILD SUCCESS.
-- `docker build` succeeds; `docker compose config` is valid.
-- Local smoke run (jar, dry-run Zalo, Postgres 17): `/actuator/health` UP, webhook returns `{"ok":true}`,
-  duplicate `message_id` ignored, reply and reminder queued + sent via dry-run, `/actuator/prometheus` 200.
+- `./mvnw verify`: unit tests + 5 PostgreSQL integration tests (`BotFlowIT`) pass, including first-contact
+  welcome and group-skip logic.
+- Production: Docker Compose (app + Caddy + Postgres 17 healthy), Flyway V1 applied, Let's Encrypt TLS
+  valid, `/actuator/health` 200 UP, HTTP→HTTPS 308, webhook rejects bad secret 401, `/actuator/prometheus` 200.
+- Real Zalo test messages processed and delivered (`outbound_message` status `SENT`, quota ledger incremented).
+- UFW active (default deny incoming; 22 LIMIT, 80/443 allow). Provider forwards all ports, so UFW is the only firewall.
+- Nightly encrypted backup at 02:00 ICT (19:00 UTC): `pg_dump | gzip | age` → `/var/backups/licham`
+  (14-day retention) + copy to Google Drive `gdrive:licham-backups/` (30-day retention, scope `drive.file`).
+  Restore tested into throwaway DB on 2027-01-02 with matching row counts; age key copied to
+  `.secrets/licham-backup-age.key` (gitignored). Ops docs in `docs/runbook.md`.
 
 **Not done yet**
-- No GitHub remote, no push. No Zalo bot created — no real `ZALO_BOT_TOKEN` / webhook configured.
-- Not deployed on the VPS; no domain/TLS yet. No real users yet.
-- No server monitoring/backup automation yet; no case study / portfolio entry yet.
-- `README.md` roadmap checkboxes are still open (see §6 here for the prioritized version).
+- Uptime monitoring / alerts not configured yet (need service/account choice); Prometheus not scraped yet.
+- SSH hardening pending (provider config still allows root password auth; Hostdeck uses it).
+- No real users yet beyond the owner; no case study / portfolio entry yet.
+- Pending kernel update on the VPS (reboot not scheduled; optional maintenance task).
 
 ## 3. Key facts (so the next session does not re-research)
 
@@ -173,32 +184,30 @@ Smoke webhook (write the JSON to a UTF-8 file, then `curl.exe --data-binary "@pa
 
 ## 6. Roadmap (priority order)
 
-### Phase 0 — Repo & Zalo bot setup (owner actions, ~30 min)
-- [ ] Create GitHub repo `DarqPL/zalo-lich-am`, `git remote add origin ...`, `git push -u origin main`.
-      Check that the CI workflow passes and the GHCR image push job has package permissions.
-- [ ] In Zalo: create the bot (eKYC account; name starts with `Bot`, e.g. "Bot Lịch Âm Nhà Mình"),
-      copy the Bot Token, choose a webhook secret (8–256 chars).
-- [ ] Buy/point a domain (e.g. `licham.<domain>`) at the SG VPS; open ports 22/80/443.
+### Phase 0 — Repo & Zalo bot setup (done 2027-01-01)
+- [x] Create GitHub repo `DarqPL/zalo-lich-am`, `git remote add origin ...`, `git push -u origin main`.
+      CI passes (verify workflow green; GHCR push job permissions still worth checking when used).
+- [x] In Zalo: create the bot (eKYC account; name starts with `Bot`), copy the Bot Token, choose a
+      webhook secret (8–256 chars).
+- [x] Point `licham.connection-app.online` (Cloudflare DNS, DNS-only) at the SG VPS; ports 22/80/443 open.
 
-### Phase 1 — Deploy on the Singapore VPS
-- [ ] Install Docker Engine + Compose plugin, clone the repo.
-- [ ] `cp .env.example .env`; set `DOMAIN`, `POSTGRES_DB/USER/PASSWORD`, `ZALO_BOT_TOKEN`,
-      `ZALO_WEBHOOK_SECRET`. Never commit `.env`.
-- [ ] `docker compose up -d --build`; check `https://$DOMAIN/actuator/health` and `https://$DOMAIN/`.
-- [ ] Register webhook (`setWebhook` with `https://$DOMAIN/webhooks/zalo` + `secret_token`), message
-      the bot `/homnay`, `/tet`, `/gio 15 8 Giỗ cụ nội`, `/danhsach`, `/xoa`.
-- [ ] Test a real reminder path: temporarily set `REMINDER_CRON` near "now + 2 min" (or add a debugging
-      trigger — not yet implemented) and confirm a real Zalo message arrives; then restore `0 0 7 * * *`.
-- [ ] Confirm `429`, `DEAD` and duplicate-webhook behaviour in logs (at least by reading code/tests).
+### Phase 1 — Deploy on the Singapore VPS (done 2027-01-01)
+- [x] Install Docker Engine + Compose plugin, clone the repo to `/opt/zalo-lich-am`.
+- [x] `.env` set (`DOMAIN`, `POSTGRES_DB/USER/PASSWORD`, `ZALO_BOT_TOKEN`, `ZALO_WEBHOOK_SECRET`), mode `600`, never committed.
+- [x] `docker compose up -d --build`; `/actuator/health` 200 UP, `/` landing page 200, TLS valid.
+- [x] Register webhook (`setWebhook` → `webhook.ok`), real Zalo messages verified: `/help`, `/homnay`,
+      `/gio`, `/danhsach`, welcome message.
+- [x] Real reminder path confirmed working by owner (2027-01-02).
+- [x] `429`, `DEAD` and duplicate-webhook behaviour covered by unit/IT tests (see `OutboxWorkerTest`, `BotFlowIT`).
 
-### Phase 2 — Ops hardening
-- [ ] Nightly backup: `docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" | gzip > ...`,
-      encrypted, copied off the VPS (S3/R2/Backblaze); **test a restore** once.
+### Phase 2 — Ops hardening (in progress)
+- [x] Nightly backup: `pg_dump | gzip | age` at 02:00 ICT → `/var/backups/licham` (14 days) + Google Drive
+      `gdrive:licham-backups/` (30 days, `drive.file` scope); **restore tested** 2027-01-02 into a throwaway DB
+      with matching counts. Decryption key in `.secrets/licham-backup-age.key` (gitignored).
 - [ ] Uptime check (Uptime Kuma or healthchecks.io) on `/actuator/health`; alert to email/Zalo.
-- [ ] Metrics: scrape `/actuator/prometheus` with Grafana Cloud free tier (does not fit comfortably
-      alongside the app on a 1 GB VPS — check VPS RAM first). Add custom Micrometer counters if useful:
-      messages sent, quota remaining, dedupe hits, DEAD letters.
-- [ ] Small runbook in `docs/runbook.md`: how to redeploy, rotate the bot token/webhook secret, inspect
+- [ ] Metrics: scrape `/actuator/prometheus` with Grafana Cloud free tier (VPS has 16 GB RAM, so agent fits).
+      Add custom Micrometer counters if useful: messages sent, quota remaining, dedupe hits, DEAD letters.
+- [x] Small runbook in `docs/runbook.md`: how to redeploy, rotate the bot token/webhook secret, inspect
       `outbound_message` / `quota_usage`, requeue `DEAD` rows, restore a backup.
 - [ ] Optional: `sentry` or structured JSON logs if debugging needs it.
 
@@ -207,7 +216,8 @@ Smoke webhook (write the JSON to a UTF-8 file, then `curl.exe --data-binary "@pa
       or verify current truncation is acceptable.
 - [ ] Decide on an opt-in morning brief (e.g. daily lunar date). Quota math: 50 users × 30 days =
       1,500 messages/month, leaving ~1,500 for replies + giỗ reminders — do the math before enabling.
-- [ ] Welcome/first-contact hint, nicer `/help`, graceful reply for non-text events (currently ignored).
+- [x] First-contact welcome + compact mobile-friendly `/help`/menu (2027-01-02).
+- [ ] Graceful reply for non-text events (currently ignored).
 - [ ] Group behaviour: verify real Zalo group mentions; decide whether reminders in groups are wanted.
 - [ ] Add the real bot link/QR to `static/index.html` once the bot exists.
 - [ ] Maybe `/suagio` or edit flow — only if users ask.
