@@ -106,7 +106,7 @@ public class OutboxWorker {
             return true;
         }
 
-        Instant nextAttempt = clock.instant().plus(backoff(attempts, result.quotaExceeded()));
+        Instant nextAttempt = clock.instant().plus(backoff(attempts, result.quotaExceeded(), result.retryAfter()));
         outboxRepository.markRetry(message.id(), attempts, nextAttempt, error);
         log.warn("Outbox message {} failed (attempt {}/{}, quotaExceeded={}): {}; next attempt at {}",
                 message.id(), attempts, properties.getOutbox().getMaxAttempts(), result.quotaExceeded(), error, nextAttempt);
@@ -114,6 +114,10 @@ public class OutboxWorker {
     }
 
     static Duration backoff(int attempts, boolean quotaExceeded) {
+        return backoff(attempts, quotaExceeded, null);
+    }
+
+    static Duration backoff(int attempts, boolean quotaExceeded, Duration retryAfter) {
         Duration delay = switch (attempts) {
             case 1 -> Duration.ofMinutes(1);
             case 2 -> Duration.ofMinutes(5);
@@ -122,7 +126,10 @@ public class OutboxWorker {
             default -> Duration.ofHours(6);
         };
         if (quotaExceeded && delay.compareTo(Duration.ofHours(1)) < 0) {
-            return Duration.ofHours(1);
+            delay = Duration.ofHours(1);
+        }
+        if (retryAfter != null && retryAfter.compareTo(delay) > 0) {
+            delay = retryAfter;
         }
         return delay;
     }
