@@ -46,7 +46,7 @@ The bot is **live** at `https://licham.connection-app.online` on the owner's Sin
 - Real Zalo test messages processed and delivered (`outbound_message` status `SENT`, quota ledger incremented).
 - UFW active (default deny incoming; 22 LIMIT, 80/443 allow). Provider forwards all ports, so UFW is the only firewall.
 - Gatus status page container (`status`) checks `/actuator/health`, landing page, TLS certificate and
-  PostgreSQL TCP every 1-5 min; public via Caddy at `https://status.connection-app.online`.
+  PostgreSQL TCP every 1-5 min; public via Caddy at `https://statuslicham.connection-app.online`.
 - Nightly encrypted backup at 02:00 ICT (19:00 UTC): `pg_dump | gzip | age` → `/var/backups/licham`
   (14-day retention) + copy to Google Drive `gdrive:licham-backups/` (30-day retention, scope `drive.file`).
   Restore tested into throwaway DB on 2027-01-02 with matching row counts; age key copied to
@@ -206,7 +206,7 @@ Smoke webhook (write the JSON to a UTF-8 file, then `curl.exe --data-binary "@pa
 - [x] Nightly backup: `pg_dump | gzip | age` at 02:00 ICT → `/var/backups/licham` (14 days) + Google Drive
       `gdrive:licham-backups/` (30 days, `drive.file` scope); **restore tested** 2027-01-02 into a throwaway DB
       with matching counts. Decryption key in `.secrets/licham-backup-age.key` (gitignored).
-- [x] Self-hosted Gatus status page (`status` service, `status.connection-app.online`; checks health,
+- [x] Self-hosted Gatus status page (`status` service, `statuslicham.connection-app.online`; checks health,
       landing page, TLS cert, PostgreSQL TCP; SQLite history). Public DNS record added by owner.
 - [ ] External uptime check (healthchecks.io / UptimeRobot) for full-VPS outage detection + alerts to
       email/Zalo; Gatus alerting providers optional.

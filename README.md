@@ -229,7 +229,7 @@ Operational notes:
   dashboards without hosting Prometheus/Grafana on the box.
 - **Backups:** nightly encrypted `pg_dump` (age) at 02:00 ICT, 14 days local retention + copy
   to Google Drive (30 days), restore tested — see [`docs/runbook.md`](docs/runbook.md).
-- **Monitoring:** self-hosted **Gatus** status page at `https://status.connection-app.online`
+- **Monitoring:** self-hosted **Gatus** status page at `https://statuslicham.connection-app.online`
   (`monitoring/gatus/config.yaml`; health, landing page, TLS certificate and PostgreSQL TCP checks).
   Logs are plain structured-friendly lines on stdout (`docker compose logs app`).
 - **CI/CD:** GitHub Actions runs `./mvnw verify` against a PostgreSQL service and pushes

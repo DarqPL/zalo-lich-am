@@ -9,7 +9,7 @@ passwords or the backup age key into this file, tickets or chat.
 |---|---|
 | Public URL | `https://licham.connection-app.online` |
 | Health | `https://licham.connection-app.online/actuator/health` |
-| Status page (Gatus) | `https://status.connection-app.online` (local debug: `http://127.0.0.1:3001`) |
+| Status page (Gatus) | `https://statuslicham.connection-app.online` (local debug: `http://127.0.0.1:3001`) |
 | Metrics (Prometheus) | `https://licham.connection-app.online/actuator/prometheus` (currently public) |
 | Webhook | `POST https://licham.connection-app.online/webhooks/zalo` |
 | VPS | Singapore, Ubuntu 24.04, `168.138.191.24`, timezone UTC (manage via Hostdeck) |
@@ -237,7 +237,7 @@ leaves rows `PENDING` until next month (or you raise `ZALO_MONTHLY_MESSAGE_LIMIT
 
 ## Monitoring
 
-- **Status page (Gatus):** `https://status.connection-app.online` — container `status`, config
+- **Status page (Gatus):** `https://statuslicham.connection-app.online` — container `status`, config
   committed at `monitoring/gatus/config.yaml`, SQLite history in the `status_data` volume (survives
   restarts). Public via Caddy using `STATUS_DOMAIN`; loopback debug at `http://127.0.0.1:3001`.
   Checks every 1-5 minutes:
