@@ -9,12 +9,13 @@ passwords or the backup age key into this file, tickets or chat.
 |---|---|
 | Public URL | `https://licham.connection-app.online` |
 | Health | `https://licham.connection-app.online/actuator/health` |
+| Status page (Gatus) | `https://status.connection-app.online` (local debug: `http://127.0.0.1:3001`) |
 | Metrics (Prometheus) | `https://licham.connection-app.online/actuator/prometheus` (currently public) |
 | Webhook | `POST https://licham.connection-app.online/webhooks/zalo` |
 | VPS | Singapore, Ubuntu 24.04, `168.138.191.24`, timezone UTC (manage via Hostdeck) |
 | App directory | `/opt/zalo-lich-am` (git clone of `https://github.com/DarqPL/zalo-lich-am`) |
 | Env file | `/opt/zalo-lich-am/.env` (`root:root`, mode `600`, gitignored) |
-| Containers | `zalo-lich-am-app-1`, `zalo-lich-am-caddy-1`, `zalo-lich-am-postgres-1` |
+| Containers | `zalo-lich-am-app-1`, `zalo-lich-am-caddy-1`, `zalo-lich-am-postgres-1`, `zalo-lich-am-status-1` (Gatus) |
 | Database | PostgreSQL 17 inside container; bound to `127.0.0.1:5432` only |
 | Backups | `/var/backups/licham/` (encrypted `.sql.gz.age`), script `/usr/local/bin/licham-backup` |
 | Backup log | `/var/log/licham-backup.log` |
@@ -36,6 +37,7 @@ docker compose ps
 docker compose logs -f --tail=100 app
 docker compose logs -f --tail=50 caddy
 docker compose logs -f --tail=50 postgres
+docker compose logs -f --tail=50 status   # Gatus uptime monitor
 
 # Health check from outside the VPS (port 8080 is not published on the host)
 curl -sS https://licham.connection-app.online/actuator/health
@@ -235,9 +237,25 @@ leaves rows `PENDING` until next month (or you raise `ZALO_MONTHLY_MESSAGE_LIMIT
 
 ## Monitoring
 
-- **Uptime:** point an external monitor (healthchecks.io / UptimeRobot) at
-  `https://licham.connection-app.online/actuator/health`, expecting HTTP 200 and body containing
-  `"status":"UP"`. Monitor from outside the VPS so a full outage is detected.
+- **Status page (Gatus):** `https://status.connection-app.online` — container `status`, config
+  committed at `monitoring/gatus/config.yaml`, SQLite history in the `status_data` volume (survives
+  restarts). Public via Caddy using `STATUS_DOMAIN`; loopback debug at `http://127.0.0.1:3001`.
+  Checks every 1-5 minutes:
+  - Bot API & Webhook Health — `/actuator/health` returns 200 and `{"status":"UP"}`, under 2 s
+  - Landing Page — `/` returns 200, under 2 s
+  - TLS Certificate — Let's Encrypt certificate has more than 7 days left
+  - PostgreSQL (internal TCP) — `tcp://postgres:5432` accepts connections
+  - Gatus maps `licham.connection-app.online` to `host-gateway` inside its container because Docker
+    containers cannot hairpin to the VPS public IP; checks still hit Caddy on 443 with the real
+    hostname/TLS cert.
+  - Change checks: edit `monitoring/gatus/config.yaml`, commit/push, `git pull`, then
+    `docker compose up -d --force-recreate status`. View JSON:
+    `curl -s http://127.0.0.1:3001/api/v1/endpoints/statuses`.
+  - Status page is public (read-only). Alerting is not configured yet; Gatus supports Slack,
+    Discord, Telegram, email, ntfy and webhooks.
+- **External uptime (recommended addition):** Gatus runs on the same VPS, so it cannot detect a
+  full VPS/network outage. For that, point a free external check (healthchecks.io / UptimeRobot) at
+  `https://licham.connection-app.online/actuator/health` (expect HTTP 200 + `"status":"UP"`).
 - **Metrics:** `https://licham.connection-app.online/actuator/prometheus` exposes Spring Boot /
   JVM / HTTP metrics. Currently public; restrict in Caddy or front it with auth if you add
   dashboards. Grafana Cloud free tier can scrape it remotely.

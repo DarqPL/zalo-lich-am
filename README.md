@@ -113,7 +113,7 @@ flowchart LR
 - `RestClient` for the Zalo Bot API, `@Scheduled` worker and reminder scan
 - Spring Boot Actuator + Micrometer Prometheus registry
 - JUnit 5, AssertJ, Mockito; unit tests plus a PostgreSQL-backed `*IT` flow test
-- Docker multi-stage build, Compose (app + Postgres + Caddy), GitHub Actions CI (verify + GHCR image)
+- Docker multi-stage build, Compose (app + Postgres + Caddy + Gatus status page), GitHub Actions CI (verify + GHCR image)
 
 ## Project layout
 
@@ -229,8 +229,9 @@ Operational notes:
   dashboards without hosting Prometheus/Grafana on the box.
 - **Backups:** nightly encrypted `pg_dump` (age) at 02:00 ICT, 14 days local retention + copy
   to Google Drive (30 days), restore tested — see [`docs/runbook.md`](docs/runbook.md).
-- **Monitoring:** point Uptime Kuma or healthchecks.io at `/actuator/health`; logs are plain
-  structured-friendly lines on stdout (`docker compose logs app`).
+- **Monitoring:** self-hosted **Gatus** status page at `https://status.connection-app.online`
+  (`monitoring/gatus/config.yaml`; health, landing page, TLS certificate and PostgreSQL TCP checks).
+  Logs are plain structured-friendly lines on stdout (`docker compose logs app`).
 - **CI/CD:** GitHub Actions runs `./mvnw verify` against a PostgreSQL service and pushes
   `ghcr.io/<owner>/zalo-lich-am:latest` on `main`. Deploy with a manual `git pull && docker compose up -d --build`
   or wire an SSH deploy step with your own secrets.
