@@ -45,6 +45,9 @@ services:
     ports:
       # Loopback only for debugging; public access goes through Caddy on STATUS_DOMAIN.
       - "127.0.0.1:3001:8080"
+    extra_hosts:
+      # Inside Docker the public VPS IP cannot hairpin to Caddy; route via the host instead.
+      - "licham.connection-app.online:host-gateway"
     restart: unless-stopped
 
   caddy:
