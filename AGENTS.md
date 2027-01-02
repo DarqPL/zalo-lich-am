@@ -17,15 +17,8 @@ Owner: Huỳnh Ánh Hưng (DarqPL), based in Ho Chi Minh City, Vietnam.
 - JDK 25 installed locally, `pom.xml` targets Java 21 (`--release 21`). No global Maven: use `.\mvnw.cmd`
   on Windows (`./mvnw` on Linux/macOS/CI). Keep `mvnw` executable (git mode 100755).
 - Unit tests (no DB): `.\mvnw.cmd test`
-- Integration tests (`*IT`) need PostgreSQL. Throwaway container + env + verify:
-  ```powershell
-  docker run -d --name licham-it-pg -e POSTGRES_DB=licham_test -e POSTGRES_USER=licham -e POSTGRES_PASSWORD=licham -p 127.0.0.1:55432:5432 postgres:17-alpine
-  $env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:55432/licham_test"
-  $env:SPRING_DATASOURCE_USERNAME="licham"; $env:SPRING_DATASOURCE_PASSWORD="licham"
-  .\mvnw.cmd verify
-  docker rm -f licham-it-pg
-  ```
-  (clear the three `SPRING_DATASOURCE_*` env vars afterwards)
+- Full verify (unit + `*IT` against a Testcontainers PostgreSQL 17 container): `.\mvnw.cmd verify`
+  (needs Docker running; no external database or `SPRING_DATASOURCE_*` env vars needed).
 - Run locally in dry-run (Zalo token empty): `docker compose up -d postgres` then `.\mvnw.cmd spring-boot:run`.
 - Docker Desktop must be running (`docker info`); if not, start
   `"C:\Program Files\Docker\Docker\Docker Desktop.exe"` and wait.

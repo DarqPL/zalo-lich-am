@@ -84,7 +84,8 @@ flowchart LR
    If the 3,000/month limit is exhausted the worker stops and leaves rows `PENDING`.
 3. Call `POST {ZALO_API_BASE_URL}/bot{token}/sendMessage` (`chat_id`, `text` ≤ 2000 chars).
 4. Success → `SENT`; failure → refund the quota unit, increment `attempts`, set `next_attempt_at`
-   with backoff (`1m → 5m → 15m → 1h → 6h`, `429` waits at least `1h`); after 6 failed attempts
+   with backoff (`1m → 5m → 15m → 1h → 6h`, `429` waits at least `1h`; a `Retry-After` header from
+   Zalo, seconds or HTTP-date, overrides the delay when longer); after 6 failed attempts
    the row becomes `DEAD`. A temporary failure stops the current batch instead of burning retries
    on every queued message.
 
@@ -120,7 +121,7 @@ flowchart LR
 - Spring JDBC (`JdbcClient`) + PostgreSQL 17 + Flyway migrations
 - `RestClient` for the Zalo Bot API, `@Scheduled` worker and reminder scan
 - Spring Boot Actuator + Micrometer Prometheus registry
-- JUnit 5, AssertJ, Mockito; unit tests plus a PostgreSQL-backed `*IT` flow test
+- JUnit 5, AssertJ, Mockito, Testcontainers; unit tests plus a PostgreSQL-backed `*IT` flow test
 - Docker multi-stage build, Compose (app + Postgres + Caddy + Gatus status page), GitHub Actions CI (verify + GHCR image)
 
 ## Project layout
@@ -191,19 +192,12 @@ the app, or just keep the defaults for local work.
 ### Tests
 
 ```bash
-./mvnw test      # unit tests only: lunar calendar, can chi, parser, command handler, backoff
-./mvnw verify    # also runs BotFlowIT against PostgreSQL (Flyway + webhook + outbox + quota)
+./mvnw test      # unit tests only: lunar calendar, can chi, parser, command handler, backoff, Retry-After
+./mvnw verify    # also runs BotFlowIT in a Testcontainers PostgreSQL 17 container (Docker required)
 ```
 
-`BotFlowIT` needs a reachable, empty-ish database. With Docker:
-
-```bash
-docker compose up -d postgres
-docker compose exec postgres createdb -U licham licham_test
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/licham_test ./mvnw verify
-```
-
-PowerShell: `$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/licham_test"; ./mvnw verify`
+`BotFlowIT` self-provisions its database with Testcontainers — no external PostgreSQL or
+`SPRING_DATASOURCE_*` variables needed; Docker just has to be running.
 
 Coverage highlights: Tết dates 2020–2030, 2 Sep 1945 → 26/7 Ất Dậu, a full solar→lunar→solar round
 trip for every day from 2000 to 2035, leap months (2023/2, 2025/6, 2028/5), day-30-in-a-29-day-month

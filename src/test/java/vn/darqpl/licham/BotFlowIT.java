@@ -10,7 +10,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import vn.darqpl.licham.bot.WebhookService;
 import vn.darqpl.licham.outbox.OutboxRepository;
 import vn.darqpl.licham.outbox.OutboxWorker;
@@ -20,8 +24,9 @@ import vn.darqpl.licham.reminder.ChatReminderRepository;
 import vn.darqpl.licham.reminder.ReminderScheduler;
 
 /**
- * End-to-end tests against a real PostgreSQL database (Flyway migrations included).
- * Run with {@code mvn verify} and a reachable database configured through SPRING_DATASOURCE_*.
+ * End-to-end tests against a real PostgreSQL database (Flyway migrations included) started by
+ * Testcontainers. Run with {@code mvn verify}; Docker must be available, no external database or
+ * SPRING_DATASOURCE_* variables are needed.
  *
  * <p>Scheduling is effectively disabled in this context; no Zalo token is configured, so the Zalo
  * client runs in dry-run mode and reports every send as delivered.</p>
@@ -31,7 +36,12 @@ import vn.darqpl.licham.reminder.ReminderScheduler;
         "app.outbox.poll-interval-ms=3600000",
         "app.zalo.token="
 })
+@Testcontainers
 class BotFlowIT {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
     @Autowired
     private WebhookService webhookService;

@@ -229,10 +229,12 @@ Smoke webhook (write the JSON to a UTF-8 file, then `curl.exe --data-binary "@pa
 - [ ] Maybe `/suagio` or edit flow — only if users ask.
 
 ### Phase 4 — Engineering polish (CV-friendly, do after launch)
-- [ ] Testcontainers for `BotFlowIT` so `./mvnw verify` needs no external DB.
+- [x] Testcontainers for `BotFlowIT` so `./mvnw verify` needs no external DB (Testcontainers 2.0.5,
+      CI runs it with its built-in Docker; no Postgres service needed).
 - [ ] Custom metrics + Grafana dashboard screenshot for the case study.
-- [ ] Honour `Retry-After` on `429`; lease-based outbox (stop holding row lock during HTTP) only if a
-      second instance is ever needed.
+- [x] Honour `Retry-After` on `429`/HTTP errors (delta-seconds or HTTP-date; worker waits at least
+      that long).
+- [ ] Lease-based outbox (stop holding row lock during HTTP) only if a second instance is ever needed.
 - [ ] Deploy workflow (GitHub Actions SSH deploy gated by secrets) and Dependabot.
 - [ ] GraalVM native image — optional stretch, only after launch; not needed for the CV story.
 
