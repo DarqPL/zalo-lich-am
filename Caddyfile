@@ -2,3 +2,8 @@
 	encode zstd gzip
 	reverse_proxy app:8080
 }
+
+{$STATUS_DOMAIN:status.localhost} {
+	encode zstd gzip
+	reverse_proxy status:8080
+}

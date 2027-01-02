@@ -1,0 +1,52 @@
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+web:
+  port: 8080
+
+ui:
+  title: "Bot Lịch Âm — Uptime Status"
+  description: "Live uptime, response time and TLS certificate checks for Bot Lịch Âm & Nhắc Giỗ"
+  header: "Bot Lịch Âm & Nhắc Giỗ"
+  dashboard-heading: "System Status"
+  dashboard-subheading: "Live health checks for licham.connection-app.online"
+  link: "https://licham.connection-app.online"
+  default-sort-by: group
+  buttons:
+    - name: "Zalo Bot"
+      link: "https://licham.connection-app.online"
+    - name: "GitHub"
+      link: "https://github.com/DarqPL/zalo-lich-am"
+
+endpoints:
+  - name: "Bot API & Webhook Health"
+    group: "Production"
+    url: "https://licham.connection-app.online/actuator/health"
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == UP"
+      - "[RESPONSE_TIME] < 2000"
+
+  - name: "Landing Page"
+    group: "Production"
+    url: "https://licham.connection-app.online/"
+    interval: 2m
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 2000"
+
+  - name: "TLS Certificate"
+    group: "Infrastructure"
+    url: "https://licham.connection-app.online"
+    interval: 5m
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
+  - name: "PostgreSQL (internal TCP)"
+    group: "Infrastructure"
+    url: "tcp://postgres:5432"
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
